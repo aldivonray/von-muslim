@@ -12,11 +12,18 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { PwaInstallButton } from "@/components/pwa-install-button";
 import { navItems } from "@/config/nav";
 import { cn } from "@/lib/utils";
 
 // Shown inline on wide screens; everything else lives in the menu panel.
-const UTAMA = ["/quran", "/jadwal-shalat", "/doa", "/ayat-pilihan"];
+const UTAMA = [
+  "/quran",
+  "/tadabbur",
+  "/jadwal-shalat",
+  "/doa",
+  "/ayat-pilihan",
+];
 
 function useIsActive() {
   const pathname = usePathname();
@@ -135,6 +142,7 @@ export function MenuButton() {
             })}
           </ul>
         </nav>
+        <PwaInstallButton />
       </SheetContent>
     </Sheet>
   );

@@ -4,6 +4,7 @@ import {
   CircleDot,
   Clock,
   Compass,
+  GalleryVerticalEnd,
   HandHeart,
   Info,
   MoonStar,
@@ -37,6 +38,12 @@ export const navItems: readonly NavItem[] = [
     label: "Al-Qur'an",
     description: "Baca 114 surat dengan terjemahan dan audio murottal.",
     icon: BookOpen,
+  },
+  {
+    href: "/tadabbur",
+    label: "Tadabbur",
+    description: "Swipe ayat Al-Qur'an acak dengan audio murottal.",
+    icon: GalleryVerticalEnd,
   },
   {
     href: "/ayat-pilihan",

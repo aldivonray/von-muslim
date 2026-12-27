@@ -18,11 +18,20 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
+  applicationName: siteConfig.name,
   title: {
     default: `${siteConfig.name} — Mengenal Islam`,
     template: `%s | ${siteConfig.name}`,
   },
   description: siteConfig.description,
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: siteConfig.name,
+  },
+  formatDetection: {
+    telephone: false,
+  },
 };
 
 export const viewport: Viewport = { themeColor: "#0b6b4f" };

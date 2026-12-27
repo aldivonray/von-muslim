@@ -1,48 +1,22 @@
-# Production stack: PostgreSQL + one-shot migration + app, written for Dokploy (Docker Compose type).
-# Set POSTGRES_PASSWORD, BETTER_AUTH_SECRET and BETTER_AUTH_URL in Dokploy's Environment tab.
+# Production stack for VonMuslim (Next.js standalone, tanpa PostgreSQL).
+# Terikat ke 127.0.0.1:${APP_PORT:-3001} secara default agar aman di belakang Nginx/reverse proxy.
+# Jalankan di VPS:
+#   docker compose -f compose.prod.yaml up -d --build
 services:
-  postgres:
-    image: postgres:17-alpine
-    restart: unless-stopped
-    environment:
-      POSTGRES_USER: vonmuslim
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
-      POSTGRES_DB: vonmuslim
-    volumes:
-      - postgres-data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U vonmuslim -d vonmuslim"]
-      interval: 2s
-      timeout: 5s
-      retries: 20
-    stop_grace_period: 30s
-
-  migrate:
-    build:
-      context: .
-      target: migrator
-    environment:
-      DATABASE_URL: postgresql://vonmuslim:${POSTGRES_PASSWORD}@postgres:5432/vonmuslim
-    depends_on:
-      postgres:
-        condition: service_healthy
-    restart: "no"
-
   app:
     build:
       context: .
       target: runner
+    init: true
     restart: unless-stopped
     environment:
-      DATABASE_URL: postgresql://vonmuslim:${POSTGRES_PASSWORD}@postgres:5432/vonmuslim
-      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Set BETTER_AUTH_SECRET in .env}
-      BETTER_AUTH_URL: ${BETTER_AUTH_URL:?Set BETTER_AUTH_URL in .env}
-    # Internal port only. Dokploy's Traefik routes the domain to it; no host port is published.
-    expose:
-      - "3000"
-    depends_on:
-      migrate:
-        condition: service_completed_successfully
-
-volumes:
-  postgres-data:
+      NODE_ENV: production
+    # Bind ke loopback agar traffic publik lewat Nginx + HTTPS.
+    # Ubah APP_PORT jika port 3001 sudah dipakai, atau APP_BIND_HOST=0.0.0.0 jika ingin akses langsung.
+    ports:
+      - "${APP_BIND_HOST:-127.0.0.1}:${APP_PORT:-3001}:3000"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

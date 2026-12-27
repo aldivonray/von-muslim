@@ -25,6 +25,55 @@ npm start
 
 Apply migrations once per release. `MIGRATION_DATABASE_URL` takes precedence only for migration/Drizzle tooling; the app uses `DATABASE_URL`. Use a role with schema permissions for migrations and the permissions needed by your application at runtime. Auth migrations contain `public` tables and a Drizzle migration-history schema.
 
+## Deploy di VPS (Docker Compose + Nginx)
+
+`compose.prod.yaml` menjalankan satu container aplikasi Next.js standalone (tanpa PostgreSQL) yang terikat ke `127.0.0.1:3001`, siap diteruskan lewat Nginx/reverse proxy di host yang sama.
+
+1. **Build dan jalankan aplikasi di VPS:**
+
+   ```sh
+   docker compose -f compose.prod.yaml up -d --build
+   ```
+
+   Tidak perlu file `.env` untuk nilai default (`127.0.0.1:3001`). Jika ingin memakai port lain, jalankan dengan:
+
+   ```sh
+   APP_PORT=3002 docker compose -f compose.prod.yaml up -d --build
+   ```
+
+2. **Pasang reverse proxy Nginx + HTTPS (Certbot):**
+
+   ```nginx
+   server {
+       listen 80;
+       server_name vonmuslim.example.com;
+
+       location / {
+           proxy_pass http://127.0.0.1:3001;
+           proxy_http_version 1.1;
+           proxy_set_header Host $host;
+           proxy_set_header X-Real-IP $remote_addr;
+           proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+           proxy_set_header X-Forwarded-Proto $scheme;
+           proxy_set_header Upgrade $http_upgrade;
+           proxy_set_header Connection "upgrade";
+       }
+   }
+   ```
+
+   Aktifkan HTTPS dengan `sudo certbot --nginx -d vonmuslim.example.com`. HTTPS wajib agar **PWA, Service Worker (`/sw.js`), dan fitur bagikan/lokasi** berjalan penuh di browser & HP.
+
+3. **Operasional harian (update & log):**
+
+   ```sh
+   # Update setelah git pull
+   docker compose -f compose.prod.yaml up -d --build
+
+   # Cek status & log
+   docker compose -f compose.prod.yaml ps
+   docker compose -f compose.prod.yaml logs -f app
+   ```
+
 ## Deploy dengan Dokploy
 
 `compose.prod.yaml` menjalankan PostgreSQL, migrasi sekali jalan, lalu aplikasi. Dokploy membangun dan menjalankannya langsung dari GitHub.
